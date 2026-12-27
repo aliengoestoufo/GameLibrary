@@ -70,15 +70,23 @@ function hearts(value, onPick) {
         row.setAttribute("aria-label", `${value} of 5 hearts`);
     }
     for (let i = 1; i <= 5; i++) {
-        const h = el(onPick ? "button" : "span", i <= value ? "on" : "");
-        h.innerHTML = HEART;
-        if (onPick) {
-            h.type = "button";
-            h.setAttribute("aria-label", `Rate ${i} of 5`);
-            h.setAttribute("aria-pressed", String(i === value));
-            h.onclick = () => onPick(i === value ? 0 : i);
-        }
-        row.append(h);
+        const heart = el("span", "heart");
+        const fill = el("span", "fill");
+        heart.innerHTML = HEART;
+        fill.innerHTML = HEART;
+        fill.style.width = `${Math.max(0, Math.min(1, value - i + 1)) * 100}%`;
+        heart.append(fill);
+        // left half of a heart picks the half rating, right half picks the whole one
+        if (onPick)
+            for (const n of [i - 0.5, i]) {
+                const b = el("button", n === i ? "right" : "left");
+                b.type = "button";
+                b.setAttribute("aria-label", `Rate ${n} of 5`);
+                b.setAttribute("aria-pressed", String(n === value));
+                b.onclick = () => onPick(n === value ? 0 : n);
+                heart.append(b);
+            }
+        row.append(heart);
     }
     return row;
 }
