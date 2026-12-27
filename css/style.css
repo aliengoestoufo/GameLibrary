@@ -99,13 +99,12 @@ textarea{height:35vh}
 }
 @media(max-width:560px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}article .hearts>*{width:27px;height:27px}article h2{font-size:18px}}
 
-/* Half hearts */
-.hearts>.heart{position:relative;cursor:default}
-.hearts .heart svg{display:block;width:100%;height:100%;fill:none;stroke:var(--mute);stroke-width:2}
-.hearts .fill{position:absolute;top:3px;bottom:3px;left:3px;overflow:hidden;max-width:calc(100% - 6px)}
-.hearts .fill svg{width:24px;height:24px;fill:var(--green);stroke:var(--green)}
+/* Heart icons. The -dark copies have a light outline so it shows on the dark theme. */
+.hearts>.heart{position:relative;padding:0;cursor:default;background:center/100% 100% no-repeat}
+.heart.full{background-image:url(../icons/hearticon.png)}
+.heart.half{background-image:url(../icons/halfahearticon.png)}
+.heart.empty{background-image:url(../icons/notshadedhearticon.png)}
+@media(prefers-color-scheme:dark){.heart.half{background-image:url(../icons/halfahearticon-dark.png)}.heart.empty{background-image:url(../icons/notshadedhearticon-dark.png)}}
 .hearts button{position:absolute;top:0;bottom:0;width:50%;padding:0;border:0;background:none;cursor:pointer}
 .hearts .left{left:0}.hearts .right{right:0}
-article .hearts .fill svg{width:var(--h,24px);height:var(--h,24px)}
-#rating .hearts>.heart{width:40px;height:40px}#rating .fill svg{width:34px;height:34px}
-@media(max-width:560px){article{--h:21px}}
+#rating .hearts>.heart{width:40px;height:40px}
