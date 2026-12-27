@@ -6,8 +6,9 @@ let admin = false;
 let token = "";
 let editing = null;
 let draftRating = 0;
-let device = "";
-const previews = {};
+let device = ""; // "" means all devices
+const previews = {}; // new covers, before GitHub Pages rebuilds
+// Works out the repository from the address: username.github.io/repository/
 const owner = location.hostname.split(".")[0];
 const first = location.pathname.split("/")[1];
 const repo = first && !first.endsWith(".html") ? first : `${owner}.github.io`;
@@ -24,12 +25,23 @@ async function gh(path, method = "GET", body) {
 }
 const toBase64 = (bytes) => { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s); };
 const fromBase64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+async function readGames() {
+    try {
+        const file = await gh("/contents/games.json");
+        return { list: JSON.parse(fromBase64(file.content)), sha: file.sha };
+    }
+    catch (e) {
+        if (e.message === "404")
+            return { list: [] };
+        throw e;
+    }
+}
 // Saves run one at a time, each starting from the newest games.json.
 let queue = Promise.resolve();
 function commit(change) {
     const run = queue.then(async () => {
-        const file = await gh("/contents/games.json");
-        const next = change(JSON.parse(fromBase64(file.content)));
+        const file = await readGames();
+        const next = change(file.list);
         await gh("/contents/games.json", "PUT", { message: "Update games", sha: file.sha, content: toBase64(new TextEncoder().encode(JSON.stringify(next, null, 2))) });
         games = next;
         render();
@@ -212,8 +224,7 @@ async function signIn(value) {
         const info = await gh("");
         if (!info.permissions?.push)
             throw new Error("read only");
-        const file = await gh("/contents/games.json");
-        games = JSON.parse(fromBase64(file.content));
+        games = (await readGames()).list;
         localStorage.setItem("token", token);
         admin = true;
     }
@@ -242,7 +253,10 @@ window.addEventListener("hashchange", askLogin);
 (async () => {
     fail("Loading games…");
     try {
-        games = await (await fetch(`games.json?t=${Date.now()}`)).json();
+        const res = await fetch(`games.json?t=${Date.now()}`);
+        if (!res.ok && res.status !== 404)
+            throw new Error();
+        games = res.ok ? await res.json() : [];
         render();
     }
     catch {
