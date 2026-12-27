@@ -6,9 +6,8 @@ let admin = false;
 let token = "";
 let editing = null;
 let draftRating = 0;
-let device = ""; // "" means all devices
-const previews = {}; // new covers, before GitHub Pages rebuilds
-// Works out the repository from the address: username.github.io/repository/
+let device = "";
+const previews = {};
 const owner = location.hostname.split(".")[0];
 const first = location.pathname.split("/")[1];
 const repo = first && !first.endsWith(".html") ? first : `${owner}.github.io`;
@@ -92,7 +91,7 @@ function render() {
             open.textContent = g.title;
         open.onclick = () => show(g);
         const rate = admin ? (n) => save({ ...g, rating: n }).catch(() => fail("Rating not saved. Try again.")) : undefined;
-        card.append(open, el("h2", "", g.title), hearts(g.rating, rate), el("p", "device", g.devices.join(", ")));
+        card.append(open, el("h2", "", g.title), hearts(g.rating, rate), el("p", "tag", g.status ?? ""), el("p", "device", g.devices.join(", ")));
         return card;
     }));
     fail(shown.length ? "" : games.length ? "No games match your search." : admin ? "No games yet. Press + Add game to start." : "No games yet.");
@@ -101,7 +100,7 @@ function show(g) {
     if (admin)
         return edit(g);
     const body = $("viewBody");
-    body.replaceChildren(el("h2", "", g.title), hearts(g.rating), el("p", "device", g.devices.length ? `Played on ${g.devices.join(", ")}` : ""), el("p", "review", g.review || "No review yet."));
+    body.replaceChildren(el("h2", "", g.title), hearts(g.rating), el("p", "tag", g.status ?? ""), el("p", "device", g.devices.length ? `Played on ${g.devices.join(", ")}` : ""), el("p", "review", g.review || "No review yet."));
     $("view").showModal();
 }
 function drawDraft() {
@@ -115,6 +114,7 @@ function edit(g) {
     $("title").value = g?.title ?? "";
     $("review").value = g?.review ?? "";
     document.querySelectorAll("[name=device]").forEach(c => c.checked = !!g?.devices.includes(c.value));
+    document.querySelectorAll("[name=status]").forEach(r => r.checked = r.value === (g?.status ?? "Still playing"));
     $("remove").hidden = !g;
     $("remove").textContent = "Delete game";
     $("formError").textContent = "";
@@ -152,6 +152,7 @@ $("form").onsubmit = async (e) => {
         }
         await save({
             id: editing?.id ?? crypto.randomUUID(), title, cover, rating: draftRating,
+            status: document.querySelector("[name=status]:checked")?.value,
             devices: [...document.querySelectorAll("[name=device]:checked")].map(c => c.value),
             review: $("review").value.trim(), added: editing?.added ?? Date.now()
         });
