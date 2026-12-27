@@ -86,7 +86,8 @@ header{gap:8px}
 #search{flex:1 1 0;width:0;min-width:0}
 #deviceToggle{min-width:132px}
 dialog{padding:16px}
-#view[open]{display:flex;flex-direction:column;height:calc(100vh - 24px);height:calc(100dvh - 24px);max-height:none;overflow:hidden}
+#view[open]{display:flex}
+#view{flex-direction:column;height:calc(100vh - 24px);height:calc(100dvh - 24px);max-height:none;overflow:hidden}
 #view .split{flex:1;min-height:0;grid-template-columns:110px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:8px 14px}
 #view .info{display:contents}
 #view .art{grid-column:1;grid-row:1/span 3}
@@ -99,12 +100,17 @@ textarea{height:35vh}
 }
 @media(max-width:560px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}article .hearts>*{width:27px;height:27px}article h2{font-size:18px}}
 
-
+/* Heart icons. The -dark copies have a light outline so it shows on the dark theme. */
 .hearts>.heart{position:relative;padding:0;cursor:default;background:center/100% 100% no-repeat}
-.heart.full{background-image:url(../icons/hearticon.png)}
-.heart.half{background-image:url(../icons/halfahearticon.png)}
-.heart.empty{background-image:url(../icons/notshadedhearticon.png)}
-@media(prefers-color-scheme:dark){.heart.half{background-image:url(../icons/halfahearticon-dark.png)}.heart.empty{background-image:url(../icons/notshadedhearticon-dark.png)}}
+.heart.full{background-image:url(../icons/hearticon.png?v=9)}
+.heart.half{background-image:url(../icons/halfahearticon.png?v=9)}
+.heart.empty{background-image:url(../icons/notshadedhearticon.png?v=9)}
+@media(prefers-color-scheme:dark){.heart.half{background-image:url(../icons/halfahearticon-dark.png?v=9)}.heart.empty{background-image:url(../icons/notshadedhearticon-dark.png?v=9)}}
 .hearts button{position:absolute;top:0;bottom:0;width:50%;padding:0;border:0;background:none;cursor:pointer}
 .hearts .left{left:0}.hearts .right{right:0}
 #rating .hearts>.heart{width:40px;height:40px}
+
+/* Blur in when a window opens; closing is immediate */
+dialog[open]{animation:pop .12s ease-out}
+@keyframes pop{from{opacity:0;filter:blur(8px)}}
+#toast{position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 120px);margin:0;padding:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;z-index:6}
