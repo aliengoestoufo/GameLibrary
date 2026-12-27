@@ -180,6 +180,18 @@ async function prepare(file) {
     c.getContext("2d").drawImage(img, (c.width - img.width * s) / 2, (c.height - img.height * s) / 2, img.width * s, img.height * s);
     return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("image")), "image/jpeg", 0.85));
 }
+let pending = 0;
+window.addEventListener("beforeunload", e => { if (pending)
+    e.preventDefault(); });
+function toast(text, hideAfter = 0) {
+    const t = $("toast");
+    t.textContent = text;
+    t.hidden = !text;
+    if (hideAfter)
+        setTimeout(() => { if (t.textContent === text)
+            t.hidden = true; }, hideAfter);
+}
+// The window closes at once; GitHub is updated in the background.
 $("form").onsubmit = async (e) => {
     e.preventDefault();
     const title = $("title").value.trim();
@@ -187,33 +199,49 @@ $("form").onsubmit = async (e) => {
         $("formError").textContent = "Enter a title.";
         return;
     }
-    const button = $("saveBtn");
-    button.disabled = true;
+    const before = editing;
+    const old = before?.cover ?? "";
+    const file = $("cover").files?.[0];
+    const game = {
+        id: before?.id ?? crypto.randomUUID(), title, cover: old, rating: draftRating,
+        status: document.querySelector("[name=status]:checked")?.value,
+        devices: [...document.querySelectorAll("[name=device]:checked")].map(c => c.value),
+        review: $("review").value.trim(), added: before?.added ?? Date.now()
+    };
+    if (file) {
+        game.cover = `covers/${Date.now()}.jpg`;
+        previews[game.cover] = URL.createObjectURL(file);
+    }
+    const editor = $("editor");
+    editor.close();
+    games = [...games.filter(x => x.id !== game.id), game];
+    render();
+    pending++;
+    toast("Saving…");
     try {
-        const old = editing?.cover ?? "";
-        const file = $("cover").files?.[0];
-        let cover = old;
         if (file) {
             const blob = await prepare(file);
-            cover = `covers/${Date.now()}.jpg`;
-            await gh(`/contents/${cover}`, "PUT", { message: "Add cover", content: toBase64(new Uint8Array(await blob.arrayBuffer())) });
-            previews[cover] = URL.createObjectURL(blob);
+            await gh(`/contents/${game.cover}`, "PUT", { message: "Add cover", content: toBase64(new Uint8Array(await blob.arrayBuffer())) });
         }
-        await save({
-            id: editing?.id ?? crypto.randomUUID(), title, cover, rating: draftRating,
-            status: document.querySelector("[name=status]:checked")?.value,
-            devices: [...document.querySelectorAll("[name=device]:checked")].map(c => c.value),
-            review: $("review").value.trim(), added: editing?.added ?? Date.now()
-        });
+        await save(game);
         if (file && old)
             await removeCover(old);
-        $("editor").close();
+        toast("Saved", 1500);
     }
     catch {
-        $("formError").textContent = "Couldn’t save. Check your connection and the image, then try again.";
+        games = games.filter(x => x.id !== game.id);
+        if (before)
+            games.push(before);
+        render();
+        toast(`Couldn’t save ${title}. Check your connection and try again.`, 6000);
+        // bring the typed text back, unless another window is already open
+        if (!document.querySelector("dialog[open]")) {
+            editing = before;
+            editor.showModal();
+        }
     }
     finally {
-        button.disabled = false;
+        pending--;
     }
 };
 $("remove").onclick = async () => {
@@ -223,15 +251,25 @@ $("remove").onclick = async () => {
         $("remove").textContent = "Confirm delete";
         return;
     }
+    const gone = editing;
+    $("editor").close();
+    games = games.filter(x => x.id !== gone.id);
+    render();
+    pending++;
+    toast("Deleting…");
     try {
-        const { id, cover } = editing;
-        await commit(list => list.filter(x => x.id !== id));
-        if (cover)
-            await removeCover(cover);
-        $("editor").close();
+        await commit(list => list.filter(x => x.id !== gone.id));
+        if (gone.cover)
+            await removeCover(gone.cover);
+        toast("Deleted", 1500);
     }
     catch {
-        $("formError").textContent = "Couldn’t delete. Try again.";
+        games.push(gone);
+        render();
+        toast("Couldn’t delete. Try again.", 6000);
+    }
+    finally {
+        pending--;
     }
 };
 $("cover").onchange = () => {
