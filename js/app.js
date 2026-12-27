@@ -103,17 +103,50 @@ function render() {
             open.textContent = g.title;
         open.onclick = () => show(g);
         const rate = admin ? (n) => save({ ...g, rating: n }).catch(() => fail("Rating not saved. Try again.")) : undefined;
-        card.append(open, el("h2", "", g.title), hearts(g.rating, rate), el("p", "tag", g.status ?? ""), el("p", "device", g.devices.join(", ")));
+        card.append(open, el("h2", "", g.title), hearts(g.rating, rate), statusTag(g.status), el("p", "device", g.devices.join(", ")));
         return card;
     }));
     fail(shown.length ? "" : games.length ? "No games match your search." : admin ? "No games yet. Press + Add game to start." : "No games yet.");
 }
+const icon = (name) => { const i = el("img", "icon"); i.src = `icons/${name}icon.png`; i.alt = ""; return i; };
+function statusTag(status = "") {
+    const p = el("p", "tag", status);
+    if (status === "Completed")
+        p.prepend(icon("check"));
+    if (status === "Still playing")
+        p.prepend(icon("ehh"));
+    return p;
+}
+// The owner chooses between viewing and editing; visitors go straight to the view.
 function show(g) {
-    if (admin)
-        return edit(g);
-    const body = $("viewBody");
-    body.replaceChildren(el("h2", "", g.title), hearts(g.rating), el("p", "tag", g.status ?? ""), el("p", "device", g.devices.length ? `Played on ${g.devices.join(", ")}` : ""), el("p", "review", g.review || "No review yet."));
+    if (!admin)
+        return view(g);
+    const box = $("choice");
+    $("choiceTitle").textContent = g.title;
+    $("doView").onclick = () => { box.close(); view(g); };
+    $("doEdit").onclick = () => { box.close(); edit(g); };
+    box.showModal();
+}
+function view(g) {
+    const art = el("div", "art");
+    if (g.cover) {
+        const img = el("img");
+        img.src = previews[g.cover] ?? g.cover;
+        img.alt = `${g.title} cover`;
+        art.append(img);
+    }
+    const info = el("div", "info");
+    const meta = el("div", "meta");
+    meta.append(hearts(g.rating), statusTag(g.status));
+    info.append(el("h2", "", g.title), meta, el("p", "device", g.devices.length ? `Played on ${g.devices.join(", ")}` : ""), el("p", "review", g.review || "No review yet."));
+    $("viewBody").replaceChildren(art, info);
     $("view").showModal();
+}
+function preview(src) {
+    const img = $("preview");
+    img.hidden = !src;
+    if (src)
+        img.src = src;
 }
 function drawDraft() {
     $("rating").replaceChildren(hearts(draftRating, n => { draftRating = n; drawDraft(); }));
@@ -130,6 +163,8 @@ function edit(g) {
     $("remove").hidden = !g;
     $("remove").textContent = "Delete game";
     $("formError").textContent = "";
+    preview(g?.cover ? previews[g.cover] ?? g.cover : "");
+    $("fileName").textContent = g?.cover ? "Current cover" : "No file chosen";
     drawDraft();
     $("editor").showModal();
 }
@@ -196,6 +231,13 @@ $("remove").onclick = async () => {
     catch {
         $("formError").textContent = "Couldn’t delete. Try again.";
     }
+};
+$("cover").onchange = () => {
+    const file = $("cover").files?.[0];
+    if (!file)
+        return;
+    $("fileName").textContent = file.name;
+    preview(URL.createObjectURL(file));
 };
 $("add").onclick = () => edit(null);
 $("search").oninput = render;
