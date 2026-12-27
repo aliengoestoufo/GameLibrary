@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jance’s game library</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Jance’s game library</h1>
+<input id="search" type="search" placeholder="Search games" aria-label="Search games">
+<div class="picker">
+<button id="deviceToggle" class="btn" aria-expanded="false" aria-controls="deviceMenu">All devices</button>
+<div id="deviceMenu" hidden>
+<button value="" aria-pressed="true">All devices</button>
+<button value="PC" aria-pressed="false">PC</button>
+<button value="Steam Deck" aria-pressed="false">Steam Deck</button>
+<button value="Mobile" aria-pressed="false">Mobile</button>
+</div>
+</div>
+<button id="add" class="btn primary" hidden>+ Add game</button>
+</header>
+<p id="status" role="status"></p>
+<div id="grid"></div>
+<footer><button id="signOut" class="btn" hidden>Sign out</button></footer>
+</main>
+<dialog id="login"><form id="loginForm">
+<h2>Owner sign in</h2>
+<label>GitHub token<input id="token" type="password" required></label>
+<div id="loginError" class="device" role="alert"></div>
+<div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Sign in</button></div>
+</form></dialog>
+<dialog id="view"><div id="viewBody"></div><div class="actions"><button class="btn" data-close>Close</button></div></dialog>
+<dialog id="editor">
+<form id="form" novalidate>
+<h2 id="formTitle">Add game</h2>
+<label>Title<input id="title" maxlength="120"></label>
+<label>Cover photo<input id="cover" type="file" accept="image/*"></label>
+<fieldset><legend>Played on</legend><label><input type="checkbox" name="device" value="PC">PC</label><label><input type="checkbox" name="device" value="Steam Deck">Steam Deck</label><label><input type="checkbox" name="device" value="Mobile">Mobile</label></fieldset>
+<div>Rating<div id="rating"></div></div>
+<label>Review<textarea id="review" rows="5" maxlength="5000"></textarea></label>
+<div id="formError" class="device" role="alert"></div>
+<div class="actions"><button type="button" id="remove" class="btn">Delete game</button><button type="button" class="btn" data-close>Cancel</button><button id="saveBtn" class="btn primary">Save game</button></div>
+</form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
