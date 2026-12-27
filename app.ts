@@ -1,5 +1,5 @@
 type Device = "PC" | "Steam Deck" | "Mobile";
-interface Game { id: string; title: string; cover: string; rating: number; devices: Device[]; review: string; added: number }
+interface Game { id: string; title: string; cover: string; rating: number; devices: Device[]; status?: string; review: string; added: number }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 8.8C3 6 5.100 4 7.600 4c1.900 0 3.500 1.100 4.400 2.700C12.900 5.100 14.500 4 16.400 4 18.900 4 21 6 21 8.800 21 15 12 21 12 21Z"/></svg>';
@@ -93,7 +93,7 @@ function render(): void {
     else open.textContent = g.title;
     open.onclick = () => show(g);
     const rate = admin ? (n: number) => save({ ...g, rating: n }).catch(() => fail("Rating not saved. Try again.")) : undefined;
-    card.append(open, el("h2", "", g.title), hearts(g.rating, rate), el("p", "device", g.devices.join(", ")));
+    card.append(open, el("h2", "", g.title), hearts(g.rating, rate), el("p", "tag", g.status ?? ""), el("p", "device", g.devices.join(", ")));
     return card;
   }));
   fail(shown.length ? "" : games.length ? "No games match your search." : admin ? "No games yet. Press + Add game to start." : "No games yet.");
@@ -102,7 +102,7 @@ function render(): void {
 function show(g: Game): void {
   if (admin) return edit(g);
   const body = $("viewBody");
-  body.replaceChildren(el("h2", "", g.title), hearts(g.rating),
+  body.replaceChildren(el("h2", "", g.title), hearts(g.rating), el("p", "tag", g.status ?? ""),
     el("p", "device", g.devices.length ? `Played on ${g.devices.join(", ")}` : ""),
     el("p", "review", g.review || "No review yet."));
   $<HTMLDialogElement>("view").showModal();
@@ -120,6 +120,7 @@ function edit(g: Game | null): void {
   $<HTMLInputElement>("title").value = g?.title ?? "";
   $<HTMLTextAreaElement>("review").value = g?.review ?? "";
   document.querySelectorAll<HTMLInputElement>("[name=device]").forEach(c => c.checked = !!g?.devices.includes(c.value as Device));
+  document.querySelectorAll<HTMLInputElement>("[name=status]").forEach(r => r.checked = r.value === (g?.status ?? "Still playing"));
   $("remove").hidden = !g;
   $("remove").textContent = "Delete game";
   $("formError").textContent = "";
@@ -155,6 +156,7 @@ $<HTMLFormElement>("form").onsubmit = async e => {
     }
     await save({
       id: editing?.id ?? crypto.randomUUID(), title, cover, rating: draftRating,
+      status: document.querySelector<HTMLInputElement>("[name=status]:checked")?.value,
       devices: [...document.querySelectorAll<HTMLInputElement>("[name=device]:checked")].map(c => c.value as Device),
       review: $<HTMLTextAreaElement>("review").value.trim(), added: editing?.added ?? Date.now()
     });
