@@ -1,6 +1,5 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 8.8C3 6 5.100 4 7.600 4c1.900 0 3.500 1.100 4.400 2.700C12.900 5.100 14.500 4 16.400 4 18.900 4 21 6 21 8.800 21 15 12 21 12 21Z"/></svg>';
 let games = [];
 let admin = false;
 let token = "";
@@ -70,12 +69,7 @@ function hearts(value, onPick) {
         row.setAttribute("aria-label", `${value} of 5 hearts`);
     }
     for (let i = 1; i <= 5; i++) {
-        const heart = el("span", "heart");
-        const fill = el("span", "fill");
-        heart.innerHTML = HEART;
-        fill.innerHTML = HEART;
-        fill.style.width = `${Math.max(0, Math.min(1, value - i + 1)) * 100}%`;
-        heart.append(fill);
+        const heart = el("span", `heart ${value >= i ? "full" : value >= i - 0.5 ? "half" : "empty"}`);
         // left half of a heart picks the half rating, right half picks the whole one
         if (onPick)
             for (const n of [i - 0.5, i]) {
