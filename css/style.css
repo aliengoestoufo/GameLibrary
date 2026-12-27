@@ -1,6 +1,6 @@
 /* Put your downloaded fonts in a "fonts" folder next to this file. */
-@font-face{font-family:Bitwise;src:url("GameLibrary/fonts/bitwise.ttf");font-display:swap}
-@font-face{font-family:FlexiVGA;src:url("GameLibrary/fonts/Flexi_IBM_VGA_True.ttf");font-display:swap}
+@font-face{font-family:Bitwise;src:url("fonts/bitwise.ttf");font-display:swap}
+@font-face{font-family:FlexiVGA;src:url("fonts/Flexi_IBM_VGA_True.ttf");font-display:swap}
 :root{--bg:#07110c;--panel:#0c1a13;--ink:#9cc9ae;--mute:#649079;--line:#22442f;--green:#4dff88;--body:FlexiVGA,VT323,monospace;--head:Bitwise,VT323,monospace;color-scheme:dark}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--mute) var(--bg)}
 @supports selector(::-webkit-scrollbar){
