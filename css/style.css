@@ -1,8 +1,7 @@
 /* Put your downloaded fonts in a "fonts" folder next to this file. */
-@font-face{font-family:Bitwise;src:url("fonts/bitwise.ttf");font-display:swap}
-@font-face{font-family:FlexiVGA;src:url("fonts/vga.ttf");font-display:swap}
-@font-face{font-family:Pixel7;src:url("fonts/pixel7.ttf");font-display:swap}
-:root{--bg:#0b1112;--panel:#10191a;--ink:#94b8b4;--mute:#628481;--line:#27403f;--green:#4dff88;--body:FlexiVGA,Pixel7,VT323,monospace;--head:Bitwise,Pixel7,VT323,monospace;color-scheme:dark}
+@font-face{font-family:Bitwise;src:url("../fonts/bitwise.ttf");font-display:swap}
+@font-face{font-family:FlexiVGA;src:url("../fonts/vga.ttf");font-display:swap}
+:root{--bg:#07110c;--panel:#0c1a13;--ink:#9cc9ae;--mute:#649079;--line:#22442f;--green:#4dff88;--body:FlexiVGA,VT323,monospace;--head:Bitwise,VT323,monospace;color-scheme:dark}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--mute) var(--bg)}
 @supports selector(::-webkit-scrollbar){
 *{scrollbar-width:auto;scrollbar-color:auto}
@@ -15,7 +14,7 @@
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.45 var(--body)}
 main{max-width:1100px;margin:auto;padding:40px 16px 110px}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-bottom:16px;border-bottom:1px dashed var(--mute)}
-h1,h2{font-family:var(--head);font-weight:400;text-shadow:2px 0 rgb(255 60 110/.55),-2px 0 rgb(60 200 255/.55)}
+h1,h2{font-family:var(--head);font-weight:400;text-shadow:0 0 6px rgb(77 255 136/.55),2px 0 rgb(30 150 90/.6)}
 h1{margin:0 auto 0 0;font-size:34px;animation:glitch 6s steps(1) infinite}
 h1::before{content:"> ";color:var(--green)}
 h1::after{content:"_";color:var(--green);animation:blink 1s steps(1) infinite}
@@ -51,12 +50,11 @@ fieldset{border:0;padding:0;margin:0;display:flex;gap:14px;flex-wrap:wrap}fields
 .fab{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--green);color:var(--bg);font:40px/1 var(--body);cursor:pointer;z-index:6}
 footer{margin-top:32px}
 .osd{position:fixed;top:6px;right:14px;margin:0;color:var(--mute);pointer-events:none}
-
+/* VHS static and tracking band. They never block clicks. */
 .vhs{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
-.vhs::before,.vhs::after{content:"";position:absolute;inset:-100px}
-.vhs::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='1' fill='black' fill-opacity='.35'/%3E%3C/svg%3E")}
+.vhs::after{content:"";position:absolute;inset:-100px}
 .vhs::after{opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");animation:static .4s steps(4) infinite}
-.band{position:absolute;left:0;right:0;top:-40px;height:36px;background:rgb(148 184 180/.06);animation:roll 7s linear infinite}
+.band{position:absolute;left:0;right:0;top:-40px;height:36px;background:rgb(77 255 136/.05);animation:roll 7s linear infinite}
 @keyframes blink{50%{opacity:0}}
 @keyframes roll{to{top:100%}}
 @keyframes static{25%{transform:translate(-30px,20px)}50%{transform:translate(25px,-35px)}75%{transform:translate(-15px,-20px)}}
