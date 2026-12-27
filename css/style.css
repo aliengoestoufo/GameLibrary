@@ -1,8 +1,8 @@
 /* Put your downloaded fonts in a "fonts" folder next to this file. */
 @font-face{font-family:Bitwise;src:url("../fonts/bitwise.ttf");font-display:swap}
-@font-face{font-family:FlexiVGA;src:url("../fonts/Flexi_IBM_VGA_True.ttf");font-display:swap}
-:root{--bg:#f3f5f6;--panel:#fff;--ink:#17212b;--mute:#5b6975;--line:#cdd5db;--green:#178a48;--body:FlexiVGA,VT323,monospace;--head:Bitwise,VT323,monospace}
-@media(prefers-color-scheme:dark){:root{--bg:#161c22;--panel:#1f272f;--ink:#e8edf1;--mute:#98a6b3;--line:#36424d;--green:#4dde86;color-scheme:dark}}
+@font-face{font-family:MainText;src:url("../fonts/SelfDestructButtonBB_reg.ttf");font-display:swap}
+:root{--bg:#f3f5f6;--panel:#fff;--ink:#17212b;--mute:#5b6975;--line:#cdd5db;--green:#6adcca;--body:MainText,VT323,monospace;--head:Bitwise,VT323,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#161c22;--panel:#1f272f;--ink:#e8edf1;--mute:#98a6b3;--line:#36424d;--green:#6adcca;color-scheme:dark}}
 ::selection{background:var(--green);color:var(--bg)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--mute) var(--bg)}
 @supports selector(::-webkit-scrollbar){
@@ -71,3 +71,30 @@ input[type=checkbox]:checked,input[type=radio]:checked{background:var(--green);b
 article{border-radius:10px}.cover,.art img,.review,#deviceMenu button{border-radius:6px}
 dialog,#deviceMenu{border-radius:12px}input[type=checkbox]{border-radius:4px}input[type=radio]{border-radius:50%}
 ::-webkit-scrollbar-track{border:0;background:transparent}::-webkit-scrollbar-thumb{border-radius:8px}
+
+/* One corner scale and matching control heights, so edges line up */
+input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,.btn,#deviceMenu,.cover,.art img,.review{border-radius:8px}
+article,dialog{border-radius:14px}#deviceMenu button{border-radius:5px}article{padding:6px}
+#search,#deviceToggle{height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}.icon{margin:0}
+.tag{display:flex;align-items:center;gap:6px}
+.hearts{margin-left:-3px}
+@media(max-width:560px){
+main{padding-top:24px}
+h1{flex:0 0 100%;font-size:clamp(24px,8vw,34px)}
+header{gap:8px}
+#search{flex:1 1 0;width:0;min-width:0}
+#deviceToggle{min-width:132px}
+dialog{padding:16px}
+#view[open]{display:flex;flex-direction:column;height:calc(100vh - 24px);height:calc(100dvh - 24px);max-height:none;overflow:hidden}
+#view .split{flex:1;min-height:0;grid-template-columns:110px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:8px 14px}
+#view .info{display:contents}
+#view .art{grid-column:1;grid-row:1/span 3}
+#view .info>*{grid-column:2;margin:0}
+#view .info h2{font-size:24px}
+#view .meta{gap:8px}
+#view .info>.review{grid-column:1/-1;grid-row:4;align-self:stretch;max-height:none;min-height:0;margin-top:6px}
+#view .actions{margin-top:12px}
+textarea{height:35vh}
+}
+@media(max-width:560px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}article .hearts>*{width:27px;height:27px}article h2{font-size:18px}}
